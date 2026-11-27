@@ -7,7 +7,7 @@ student results, portal authentication, notices, and contact inquiries.
 
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from pathlib import Path
-from urllib.parse import urlparse, parse_qs
+from urllib.parse import urlparse, parse_qs, urlencode
 import json
 import os
 import sqlite3
@@ -589,12 +589,25 @@ _HTTP_STATUS = {
 
 
 def wsgi_app(environ, start_response):
-    """WSGI entrypoint compatible with PythonAnywhere, Gunicorn, and uWSGI."""
+    """WSGI entrypoint compatible with PythonAnywhere, Vercel, Gunicorn, and uWSGI."""
     ensure_db_ready()
     method = environ.get("REQUEST_METHOD", "GET").upper()
     path = environ.get("PATH_INFO", "/") or "/"
     query_string = environ.get("QUERY_STRING", "")
     auth_header = environ.get("HTTP_AUTHORIZATION", "")
+
+    qs_tmp = parse_qs(query_string, keep_blank_values=True)
+    api_sub = (qs_tmp.pop("__api_path", [""])[0] or "").lstrip("/")
+    if api_sub:
+        path = "/api/" + api_sub
+        query_string = urlencode(qs_tmp, doseq=True)
+    elif path in ("/api/index.py", "/api/index"):
+        req_uri = environ.get("REQUEST_URI", "")
+        if req_uri.startswith("/api/"):
+            req_parsed = urlparse(req_uri)
+            path = req_parsed.path
+            if not query_string:
+                query_string = req_parsed.query
 
     if path.startswith("/api/"):
         try:
