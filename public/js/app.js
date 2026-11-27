@@ -16,7 +16,6 @@ import {
   renderAdmissionPage,
   renderResultsPage,
   renderUploadResultPage,
-  renderAdminRequiredPage,
   renderLoginPage,
   renderNoticesPage,
   renderFacilitiesPage,
@@ -50,8 +49,13 @@ async function fetchJson(url, options = {}) {
 }
 
 function parseRoute() {
-  const raw = window.location.hash || "#/";
-  const [pathPart, queryPart] = raw.split("?");
+  const pathname = (window.location.pathname || "/").toLowerCase();
+  const rawHash = window.location.hash || "";
+  if ((pathname === "/admin" || pathname.startsWith("/admin/")) && (!rawHash || rawHash === "#/")) {
+    return { path: "#/admin", params: new URLSearchParams(window.location.search || "") };
+  }
+  const effective = rawHash || "#/";
+  const [pathPart, queryPart] = effective.split("?");
   const params = new URLSearchParams(queryPart || "");
   return { path: pathPart || "#/", params };
 }
@@ -566,20 +570,19 @@ async function renderApp() {
   } else if (path === "#/students/results") {
     root.innerHTML = renderResultsPage();
     bindResultsEvents(params.get("roll") || "", params.get("dob") || "");
-  } else if (path === "#/admin/upload-result" || path === "#/students/upload-result") {
+  } else if (path === "#/admin" || path === "#/admin/upload-result") {
     if (currentUser?.role === "Admin" && authToken) {
-      root.innerHTML = renderUploadResultPage();
+      root.innerHTML = renderUploadResultPage(currentUser);
       bindUploadResultEvents();
+      bindLoginEvents();
     } else {
-      root.innerHTML = renderAdminRequiredPage(currentUser);
+      root.innerHTML = renderLoginPage(null);
+      bindLoginEvents();
     }
   } else if (path === "#/students/notices") {
     root.innerHTML = renderNoticesPage(notices);
   } else if (path === "#/students/facilities") {
     root.innerHTML = renderFacilitiesPage();
-  } else if (path === "#/login") {
-    root.innerHTML = renderLoginPage(currentUser);
-    bindLoginEvents();
   } else if (path === "#/research" || path === "#/conferences") {
     root.innerHTML = renderResearchPage(path.replace("#/", ""));
   } else if (path === "#/gallery") {
@@ -600,5 +603,10 @@ document.getElementById("modal-close")?.addEventListener("click", closeModal);
 document.getElementById("modal-backdrop")?.addEventListener("click", (e) => {
   if (e.target.id === "modal-backdrop") closeModal();
 });
-window.addEventListener("hashchange", renderApp);
+window.addEventListener("hashchange", () => {
+  if ((window.location.pathname || "/").toLowerCase().startsWith("/admin") && window.location.hash && window.location.hash !== "#/admin") {
+    window.history.replaceState(null, "", "/" + window.location.hash);
+  }
+  renderApp();
+});
 window.addEventListener("DOMContentLoaded", renderApp);

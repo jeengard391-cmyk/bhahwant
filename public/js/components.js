@@ -48,7 +48,6 @@ export function renderHeader(currentPath, notices = []) {
           <span class="top-info-item">${ICONS.mail} <a href="mailto:${esc(UNIVERSITY.email)}">${esc(UNIVERSITY.email)}</a></span>
         </div>
         <div class="tophead-right">
-          <a href="#/login" class="top-login-link">${ICONS.user} Login / Portal</a>
           <div class="social-row" aria-label="Social Media">
             <a href="#/contact" class="social-icon" title="Facebook">f</a>
             <a href="#/contact" class="social-icon" title="X / Twitter">𝕏</a>
@@ -123,11 +122,10 @@ export function renderHeader(currentPath, notices = []) {
               <li><a href="#/academics">Eligibility Criteria</a></li>
             </ul>
           </li>
-          <li class="nav-item ${isActive("#/students") || isActive("#/login") ? "active" : ""}">
+          <li class="nav-item ${isActive("#/students") ? "active" : ""}">
             <a href="#/students/results" class="nav-link">Students ${ICONS.chevronDown}</a>
             <ul class="dropdown-menu">
               <li><a href="#/students/results">Examination Results</a></li>
-              <li><a href="#/login">Student / Admin Portal</a></li>
               <li><a href="#/students/notices">Notices &amp; Circulars</a></li>
               <li><a href="#/students/facilities">Library &amp; Campus Facilities</a></li>
             </ul>

@@ -483,10 +483,22 @@ export function renderAdminRequiredPage(user = null) {
   `;
 }
 
-export function renderUploadResultPage() {
+export function renderUploadResultPage(user = null) {
   return `
-    ${pageBanner("Exam Cell — Upload Student Results", "Publish single student marksheets or bulk-import multiple student results via CSV directly into the portal database.", "Upload Result")}
+    ${pageBanner("Exam Cell — Admin Result Management", "Publish single student marksheets or bulk-import multiple student results via CSV directly into the portal database.", "Admin Panel")}
     <section class="section">
+      <div class="container">
+        <div class="card-panel" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:24px;padding:16px 22px;background:var(--bg-light);">
+          <div>
+            <strong>Signed in as ${esc(user?.name || "Admin")}</strong>
+            <span style="color:var(--text-light);font-size:13px;"> • ID: ${esc(user?.id || "")}</span>
+          </div>
+          <div style="display:flex;gap:10px;">
+            <a href="#/students/results" class="btn btn-outline-navy btn-sm">Open Result Search</a>
+            <button type="button" id="logout-btn" class="btn btn-navy btn-sm">Sign Out</button>
+          </div>
+        </div>
+      </div>
       <div class="container two-col-layout">
         <div class="card-panel">
           <h2 style="margin-top:0;">1. Upload Single Student Result</h2>
@@ -624,16 +636,16 @@ export function renderLoginPage(user = null) {
   }
 
   return `
-    ${pageBanner("Student & Admin Login Portal", "Sign in with your authorized University ID and password to access your portal.", "Login")}
+    ${pageBanner("Exam Cell Admin Portal", "Restricted area. Sign in with your authorized Exam Cell Administrator credentials.", "Admin")}
     <section class="section">
       <div class="container">
         <div class="card-panel" style="max-width:460px;margin:0 auto;">
-          <h2 style="margin-top:0;">Portal Sign In</h2>
-          <p style="font-size:13.5px;color:var(--text-light);margin-bottom:18px;">Enter your University ID or Exam Cell Administrator credentials.</p>
+          <h2 style="margin-top:0;">Admin Sign In</h2>
+          <p style="font-size:13.5px;color:var(--text-light);margin-bottom:18px;">Enter your Exam Cell Administrator ID and Password to upload or manage student results.</p>
           <form id="portal-login-form" class="form-grid">
             <div class="form-group full">
-              <label for="login-user">University / Admin ID</label>
-              <input id="login-user" name="username" required placeholder="Enter your ID" autocomplete="username" />
+              <label for="login-user">Admin ID</label>
+              <input id="login-user" name="username" required placeholder="Enter Admin ID" autocomplete="username" />
             </div>
             <div class="form-group full">
               <label for="login-pass">Password</label>
